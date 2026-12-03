@@ -65,6 +65,14 @@
     try {
       var isRequest = typeof Request !== "undefined" && input instanceof Request;
       var url = isRequest ? input.url : String(input);
+
+      // نعيد التوجيه فقط لطلبات /api المحلية؛ طلبات المساعد (رابط Google Apps Script
+      // المطلق) تمر كما هي حتى لا نكسر الاتصال بنموذج الذكاء الاصطناعي.
+      var parsed = new URL(url, location.href);
+      if (parsed.origin !== location.origin || parsed.pathname.indexOf("/api/") !== 0) {
+        return originalFetch(input, init);
+      }
+
       var options = init ? Object.assign({}, init) : {};
       if (isRequest && !init) {
         options.method = input.method;
